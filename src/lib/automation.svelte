@@ -268,11 +268,11 @@
    
 </Card.Root>
 
-<Card.Root>
-   <Card.Content>
-      {#if scriptsLoaded}
-         <section class="flex flex-col gap-4 mb-4">
-            <h3 class="text-lg font-semibold">Favorites</h3>
+<Card.Root class='mb-4'>
+   <Card.Header><h3 class="text-lg font-semibold">Favorites</h3></Card.Header>
+<Card.Footer class='w-full'>
+   {#if scriptsLoaded}
+            
             {#if scripts.some((script) => !script.hidden && isBookmarked(script.filename))}
                <div class="flex flex-wrap gap-2">
                   {#each scripts.filter((script) => !script.hidden && isBookmarked(script.filename) && isDownloaded(script.filename)) as script (script.filename)}
@@ -287,8 +287,9 @@
                      </Button>
                   {/each}
                </div>
+
             {:else}
-               <div class="flex flex-col items-center justify-center gap-2 rounded-lg border border-dashed px-6 py-8 text-center">
+               <div class="flex flex-col items-center justify-center gap-2 rounded-lg border border-dashed px-6 py-8 text-center w-full">
                   <Star class="size-6 text-muted-foreground" aria-hidden="true" />
                   <p class="font-medium">No favorites yet</p>
                   <p class="text-sm text-muted-foreground">
@@ -296,9 +297,15 @@
                   </p>
                </div>
             {/if}
-            <Separator/>
-         </section>
+
       {/if}
+</Card.Footer>
+</Card.Root>
+
+<Card.Root>
+
+   <Card.Content>
+      
       <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 pb-4">
          {#each scripts.filter((script) => !script.hidden) as script (script.filename)}
          {#if !isDownloaded(script.filename)}
