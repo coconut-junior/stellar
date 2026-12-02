@@ -245,7 +245,6 @@
                      <Button
                         class="max-w-full"
                         aria-label={`Launch ${script.name}`}
-                        hidden={!script.name.toLowerCase().match(searchText.toLowerCase())}
                         onclick={() => runScript(script)}
                      >
                         <Zap/>
@@ -306,7 +305,7 @@
       
    </Card.Header>
 
-   <Card.Content>
+   <Card.Footer>
       
       <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 pb-4">
          {#each scripts.filter((script) => !script.hidden) as script (script.filename)}
@@ -345,7 +344,7 @@
          {/each}
       </div>
       
-   </Card.Content>
+   </Card.Footer>
    </Card.Root>
 
    <ScriptDetailsDrawer
