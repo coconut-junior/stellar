@@ -45,7 +45,7 @@
 <div class="flex w-full flex-col items-center gap-4 mt-4">
    <Card.Root class="w-full max-w-lg">
       <Card.Header>
-         <Card.Title>Preferences</Card.Title>
+         <Card.Title>Settings</Card.Title>
          <Card.Description>Customize Stellar's appearance and behavior</Card.Description>
       </Card.Header>
 

@@ -230,46 +230,12 @@
 
 <div class:automation-downloading={downloading}>
 <Tooltip.Provider>
-<Card.Root class="mb-4 mt-4 w-full">
-   <Card.Header class="flex wrap items-center flex-col sm:flex-row sm:justify-between gap-4">
-      
-      <div class = "flex">
-         <Card.Title>Automation Library</Card.Title>
-      </div>
 
-      <div class="flex gap-2">
-         <InputGroup.Root>
-            <InputGroup.Input placeholder="Search..." bind:value={searchText} />
-            <InputGroup.Addon>
-               <SearchIcon />
-            </InputGroup.Addon>
-         </InputGroup.Root>
 
-         <Tooltip.Root>
-            <Tooltip.Trigger>
-               <Button variant="outline" size="icon" onclick= {() => openScriptFolder()}><FolderIcon/></Button>
-            </Tooltip.Trigger>
-            <Tooltip.Content>
-               Open script folder
-            </Tooltip.Content>
-         </Tooltip.Root>
-
-         <Button variant="outline" class="gap-2" disabled={downloading} onclick={() => downloadScripts()}>
-            {#if downloading}
-               <span>Installing...</span>
-            {:else}
-               <Update class="size-3" aria-hidden="true"/>
-               <span>Update Now</span>
-            {/if}
-         </Button>
-      </div>
-      
+<Card.Root class='mt-4 mb-4'>
+   <Card.Header>
+      <Card.Title>Favorites</Card.Title>
    </Card.Header>
-   
-</Card.Root>
-
-<Card.Root class='mb-4'>
-   <Card.Header><h3 class="text-lg font-semibold">Favorites</h3></Card.Header>
 <Card.Footer class='w-full'>
    {#if scriptsLoaded}
             
@@ -302,7 +268,43 @@
 </Card.Footer>
 </Card.Root>
 
+
 <Card.Root>
+
+   <Card.Header class="flex wrap items-center flex-col sm:flex-row sm:justify-between gap-4">
+      
+      <div class = "flex">
+         <Card.Title>All Automations</Card.Title>
+      </div>
+
+      <div class="flex gap-2">
+         <InputGroup.Root>
+            <InputGroup.Input placeholder="Search..." bind:value={searchText} />
+            <InputGroup.Addon>
+               <SearchIcon />
+            </InputGroup.Addon>
+         </InputGroup.Root>
+
+         <Tooltip.Root>
+            <Tooltip.Trigger>
+               <Button variant="outline" size="icon" onclick= {() => openScriptFolder()}><FolderIcon/></Button>
+            </Tooltip.Trigger>
+            <Tooltip.Content>
+               Open script folder
+            </Tooltip.Content>
+         </Tooltip.Root>
+
+         <Button variant="outline" class="gap-2" disabled={downloading} onclick={() => downloadScripts()}>
+            {#if downloading}
+               <span>Installing...</span>
+            {:else}
+               <Update class="size-3" aria-hidden="true"/>
+               <span>Update Now</span>
+            {/if}
+         </Button>
+      </div>
+      
+   </Card.Header>
 
    <Card.Content>
       
