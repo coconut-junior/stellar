@@ -13,28 +13,60 @@
         background: transparent;
       }
 
-      #app-loading {
-        display: grid;
-        place-items: center;
-        width: 100%;
+      .spinner {
+        width: 44px;
+        height: 44px;
+        animation: spinner-y0fdc1 2s infinite ease;
+        transform-style: preserve-3d;
+      }
+
+      .spinner > div {
+        background-color: rgba(0, 77, 255, 0.2);
         height: 100%;
-        color: var(--loading-spinner-color, #4b73ff);
-        background: var(--loading-background, oklch(0.145 0 0));
+        position: absolute;
+        width: 100%;
+        border: 2px solid #004dff;
       }
 
-      #app-loading::after {
-        content: '';
-        width: 1rem;
-        height: 1rem;
-        border: 2px solid currentColor;
-        border-right-color: transparent;
-        border-radius: 9999px;
-        animation: app-loading-spin 0.75s linear infinite;
+      .spinner div:nth-of-type(1) {
+        transform: translateZ(-22px) rotateY(180deg);
       }
 
-      @keyframes app-loading-spin {
-        to {
-          transform: rotate(360deg);
+      .spinner div:nth-of-type(2) {
+        transform: rotateY(-270deg) translateX(50%);
+        transform-origin: top right;
+      }
+
+      .spinner div:nth-of-type(3) {
+        transform: rotateY(270deg) translateX(-50%);
+        transform-origin: center left;
+      }
+
+      .spinner div:nth-of-type(4) {
+        transform: rotateX(90deg) translateY(-50%);
+        transform-origin: top center;
+      }
+
+      .spinner div:nth-of-type(5) {
+        transform: rotateX(-90deg) translateY(50%);
+        transform-origin: bottom center;
+      }
+
+      .spinner div:nth-of-type(6) {
+        transform: translateZ(22px);
+      }
+
+      @keyframes spinner-y0fdc1 {
+        0% {
+          transform: rotate(45deg) rotateX(-25deg) rotateY(25deg);
+        }
+
+        50% {
+          transform: rotate(45deg) rotateX(-385deg) rotateY(25deg);
+        }
+
+        100% {
+          transform: rotate(45deg) rotateX(-385deg) rotateY(385deg);
         }
       }
     </style>
@@ -42,11 +74,11 @@
       try {
         const primaryColor = localStorage.getItem('stellar-primary-color');
         const darkMode = localStorage.getItem('stellar-dark-mode');
-        if (primaryColor && /^#[\da-f]{6}$/i.test(primaryColor)) {
-          document.documentElement.style.setProperty('--loading-spinner-color', primaryColor);
-        }
         if (darkMode === 'false') {
-          document.documentElement.style.setProperty('--loading-background', 'oklch(1 0 0)');
+          document.documentElement.style.setProperty(
+            '--loading-background',
+            'oklch(1 0 0)',
+          );
         }
       } catch (error) {
         console.error('Unable to load saved startup theme:', error);
@@ -54,8 +86,23 @@
     </script>
     %sveltekit.head%
   </head>
-  <body data-sveltekit-preload-data="hover">
-    <div id="app-loading" role="status" aria-label="Loading"></div>
+  <body
+    data-sveltekit-preload-data="hover"
+    style="
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--loading-background, oklch(0.145 0 0));
+    "
+  >
+    <div class="spinner">
+      <div></div>
+      <div></div>
+      <div></div>
+      <div></div>
+      <div></div>
+      <div></div>
+    </div>
     <div id="app-root" style="display: contents">%sveltekit.body%</div>
   </body>
 </html>
