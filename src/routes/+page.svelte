@@ -92,7 +92,7 @@
 </script>
 
 
-<LightRays class = "absolute inset-0 opacity-40" raysOrigin="top-right" raysColor={primaryColor} saturation={darkMode ? 10 : 5} raysSpeed={1} />
+<LightRays class = "absolute opacity-40" raysOrigin="top-right" raysColor={primaryColor} saturation={darkMode ? 10 : 5} raysSpeed={1} />
 
 <main style={`zoom: ${uiScale[0] / 100}; --primary: ${primaryColor}`} class="{darkMode ? 'dark' : 'light'} bg-background text-foreground flex h-full w-full flex-col items-center gap-4 overflow-hidden absolute inset-0">
    <Tabs.Root bind:value={activeTab} class="relative flex min-h-0 flex-1 flex-col w-full px-6 pt-16 pb-6">

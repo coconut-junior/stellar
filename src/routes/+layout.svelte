@@ -8,7 +8,7 @@
 	let { children }: Props = $props();
 
 	onMount(() => {
-		document.getElementById("app-loading")?.remove();
+		document.getElementById("spinner")?.remove();
 	});
 </script>
 
