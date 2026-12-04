@@ -7,7 +7,6 @@
    import Play from "@lucide/svelte/icons/play";
    import Plus from "@lucide/svelte/icons/plus";
    import Search from "@lucide/svelte/icons/search";
-   import ShieldCheck from "@lucide/svelte/icons/shield-check";
    import Trash2 from "@lucide/svelte/icons/trash-2";
    import X from "@lucide/svelte/icons/x";
    import Zap from "@lucide/svelte/icons/zap";
@@ -458,7 +457,7 @@
                         <span class="flex flex-wrap items-center gap-2">
                            <span>{preset.label}</span>
                            {#if preset.recommended}
-                              <Badge variant="secondary" class="text-[0.65rem]">Recommended</Badge>
+                              <Badge variant="secondary" class="text-[0.65rem] bg-green-50 text-green-700 dark:bg-green-950 dark:text-green-300">Recommended</Badge>
                            {/if}
                         </span>
                         <span class="text-xs font-normal opacity-75">{preset.description}</span>
