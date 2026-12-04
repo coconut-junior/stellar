@@ -14,6 +14,7 @@
    import { Button, buttonVariants } from "$lib/components/ui/button";
    import * as ButtonGroup from "$lib/components/ui/button-group/index.js";
    import * as Card from "$lib/components/ui/card/index.js";
+   import * as Collapsible from "$lib/components/ui/collapsible/index.js";
    import * as DropdownMenu from "$lib/components/ui/dropdown-menu/index.js";
    import * as Empty from "$lib/components/ui/empty/index.js";
    import { Input } from "$lib/components/ui/input/index.js";
@@ -92,6 +93,7 @@
    let scriptSearch = $state("");
    let editingId = $state<string | null>(null);
    let runningIds = $state<string[]>([]);
+   let editorOpen = $state(false);
 
    const visibleScripts = $derived(
       scripts
@@ -167,9 +169,11 @@
       selectedScripts = [];
       scriptSearch = "";
       editingId = null;
+      editorOpen = shortcuts.length === 0;
    }
 
    function startEditing(shortcut: Shortcut) {
+      editorOpen = true;
       editingId = shortcut.id;
       shortcutName = shortcut.name;
       shortcutKey = shortcut.key;
@@ -394,211 +398,230 @@
       </Card.Content>
    </Card.Root>
 
-   <Card.Root>
-      <Card.Header>
-         <Card.Title class="flex items-center gap-2">
-            {#if editingId}
-               <Pencil class="size-4 text-primary" aria-hidden="true" />
-               Edit shortcut
-            {:else}
-               <Plus class="size-4 text-primary" aria-hidden="true" />
-               Create a shortcut
-            {/if}
-         </Card.Title>
-         <Card.Description>Choose a memorable key and assign one or more scripts.</Card.Description>
-      </Card.Header>
-      <Card.Content class="space-y-6">
-         <div class="flex flex-wrap gap-5">
-            <label class="flex min-w-0 flex-col gap-2">
-               <span class="text-sm font-medium">Name</span>
-               <Input
-                  bind:value={shortcutName}
-                  placeholder="e.g. Export for review"
-                  maxlength={60}
-                  class="h-9"
-               />
-            </label>
-            <label class="flex min-w-0 flex-col gap-2">
-               <span class="text-sm font-medium">Modifier keys</span>
-               <div class="items-center gap-2">
-                  <Kbd.Group class="h-9 min-w-0 justify-center rounded-md px-3">
-                     {#each modifierOrder.filter((modifier) => shortcutModifiers.includes(modifier)) as modifier (modifier)}
-                        <Kbd.Root>{modifierLabel[modifier]}</Kbd.Root>
-                     {/each}
-                     {#if shortcutKey}
-                        <Kbd.Root>{shortcutKey}</Kbd.Root>
-                     {:else if shortcutModifiers.length === 0}
-                        <span class="text-xs text-muted-foreground">Choose modifiers</span>
-                     {/if}
-                  </Kbd.Group>
-               </div>
-            </label>
-            <label class="flex min-w-0 flex-col gap-2">
-               <span class="text-sm font-medium">Trigger key</span>
-               <DropdownMenu.Root>
-                  <DropdownMenu.Trigger
-                     class={cn(buttonVariants({ variant: "outline", size: "lg" }), "w-24 justify-between font-mono")}
-                     aria-label="Shortcut trigger key"
-                  >
-                     <span>{shortcutKey || "Choose"}</span>
-                     <ChevronDown class="size-4 text-muted-foreground" aria-hidden="true" />
-                  </DropdownMenu.Trigger>
-                  <DropdownMenu.Content class={cn(darkMode && "dark", "w-56 space-y-1")} align="start">
-                     <DropdownMenu.Label class="px-2 text-xs text-muted-foreground">Letters</DropdownMenu.Label>
-                     <DropdownMenu.Group class="grid grid-cols-6 gap-1">
-                        {#each letterKeys as key (key)}
-                           <DropdownMenu.Item
-                              class="justify-center px-1 font-mono"
-                              onSelect={() => (shortcutKey = key)}
-                           >
-                              {key}
-                           </DropdownMenu.Item>
-                        {/each}
-                     </DropdownMenu.Group>
-                     <DropdownMenu.Label class="px-2 text-xs text-muted-foreground">Numbers</DropdownMenu.Label>
-                     <DropdownMenu.Group class="grid grid-cols-5 gap-1">
-                        {#each numberKeys as key (key)}
-                           <DropdownMenu.Item
-                              class="justify-center px-1 font-mono"
-                              onSelect={() => (shortcutKey = key)}
-                           >
-                              {key}
-                           </DropdownMenu.Item>
-                        {/each}
-                     </DropdownMenu.Group>
-                     <DropdownMenu.Label class="px-2 text-xs text-muted-foreground">Function keys</DropdownMenu.Label>
-                     <DropdownMenu.Group class="grid grid-cols-4 gap-1">
-                        {#each functionKeys as key (key)}
-                           <DropdownMenu.Item
-                              class="justify-center px-1 font-mono"
-                              onSelect={() => (shortcutKey = key)}
-                           >
-                              {key}
-                           </DropdownMenu.Item>
-                        {/each}
-                     </DropdownMenu.Group>
-                  </DropdownMenu.Content>
-               </DropdownMenu.Root>
-            </label>
-         </div>
-
-         <div class="space-y-3">
-            <div>
-               <p class="text-sm font-medium">Modifier combination</p>
-               <p class="mt-1 text-xs text-muted-foreground">Use a less common chord to avoid accidental triggers.</p>
-            </div>
-            <ButtonGroup.Root orientation="vertical" class="w-full">
-               {#each modifierPresets as preset}
-                  {@const active = preset.modifiers.length === shortcutModifiers.length && preset.modifiers.every((modifier) => shortcutModifiers.includes(modifier))}
+   <Collapsible.Root bind:open={editorOpen}>
+      <Card.Root>
+         <Card.Header>
+            <Collapsible.Trigger>
+               {#snippet child({ props })}
                   <Button
-                     type="button"
-                     variant={active ? "default" : "outline"}
-                     class="h-auto min-h-14 w-full justify-between gap-4 px-3 py-2.5 text-left"
-                     aria-pressed={active}
-                     onclick={() => (shortcutModifiers = [...preset.modifiers])}
+                     {...props}
+                     variant="ghost"
+                     class="group h-auto w-full items-start justify-between gap-4 rounded-md p-2.5 text-left"
+                     aria-label={editorOpen ? "Collapse shortcut editor" : "Expand shortcut editor"}
+                     title={editorOpen ? "Collapse shortcut editor" : "Expand shortcut editor"}
                   >
-                     <span class="flex min-w-0 flex-col items-start gap-1">
-                        <span class="flex flex-wrap items-center gap-2">
-                           <span>{preset.label}</span>
-                           {#if preset.recommended}
-                              <Badge variant="secondary" class="text-[0.65rem] bg-green-50 text-green-700 dark:bg-green-950 dark:text-green-300">Recommended</Badge>
+                     <div class="min-w-0">
+                        <Card.Title class="flex items-center gap-2">
+                           {#if editingId}
+                              <Pencil class="size-4 text-primary" aria-hidden="true" />
+                              Edit shortcut
+                           {:else}
+                              <Plus class="size-4 text-primary" aria-hidden="true" />
+                              Create a shortcut
                            {/if}
-                        </span>
-                        <span class="text-xs font-normal opacity-75">{preset.description}</span>
-                     </span>
-                     <Kbd.Group class="shrink-0">
-                        {#each preset.modifiers as modifier (modifier)}
+                        </Card.Title>
+                        <Card.Description>Choose a memorable key and assign one or more scripts.</Card.Description>
+                     </div>
+                     <ChevronDown
+                        class="ml-auto size-4 shrink-0 transition-transform group-data-[state=open]:rotate-180"
+                        aria-hidden="true"
+                     />
+                  </Button>
+               {/snippet}
+            </Collapsible.Trigger>
+         </Card.Header>
+         <Collapsible.Content class="space-y-6 px-(--card-spacing)">
+            <div class="flex flex-wrap gap-5">
+               <label class="flex min-w-0 flex-col gap-2">
+                  <span class="text-sm font-medium">Name</span>
+                  <Input
+                     bind:value={shortcutName}
+                     placeholder="e.g. Export for review"
+                     maxlength={60}
+                  />
+               </label>
+               <label class="flex min-w-0 flex-col gap-2">
+                  <span class="text-sm font-medium">Modifier keys</span>
+                  <div class="items-center gap-2">
+                     <Kbd.Group class="h-9 min-w-0 justify-center rounded-md px-3">
+                        {#each modifierOrder.filter((modifier) => shortcutModifiers.includes(modifier)) as modifier (modifier)}
                            <Kbd.Root>{modifierLabel[modifier]}</Kbd.Root>
                         {/each}
+                        {#if shortcutKey}
+                           <Kbd.Root>{shortcutKey}</Kbd.Root>
+                        {:else if shortcutModifiers.length === 0}
+                           <span class="text-xs text-muted-foreground">Choose modifiers</span>
+                        {/if}
                      </Kbd.Group>
-                  </Button>
-               {/each}
-            </ButtonGroup.Root>
-         </div>
-
-         <div class="space-y-3">
-            <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-               <div>
-                  <p class="text-sm font-medium">Scripts to run</p>
-                  <p class="mt-1 text-xs text-muted-foreground">Runs in the order selected.</p>
-               </div>
-               <div class="flex items-center gap-2">
-                  <Badge variant="secondary">{selectedScripts.length} selected</Badge>
-                  <InputGroup.Root class="w-full sm:max-w-64">
-                     <InputGroup.Input
-                        aria-label="Search scripts"
-                        bind:value={scriptSearch}
-                        placeholder="Search scripts..."
-                     />
-                     <InputGroup.Addon>
-                        <Search aria-hidden="true" />
-                     </InputGroup.Addon>
-                  </InputGroup.Root>
-               </div>
+                  </div>
+               </label>
+               <label class="flex min-w-0 flex-col gap-2">
+                  <span class="text-sm font-medium">Trigger key</span>
+                  <DropdownMenu.Root>
+                     <DropdownMenu.Trigger
+                        class={cn(buttonVariants({ variant: "outline" }), "w-24 justify-between font-mono")}
+                        aria-label="Shortcut trigger key"
+                     >
+                        <span>{shortcutKey || "Choose"}</span>
+                        <ChevronDown class="size-4 text-muted-foreground" aria-hidden="true" />
+                     </DropdownMenu.Trigger>
+                     <DropdownMenu.Content class={cn(darkMode && "dark", "w-56 space-y-1")} align="start">
+                        <DropdownMenu.Label class="px-2 text-xs text-muted-foreground">Letters</DropdownMenu.Label>
+                        <DropdownMenu.Group class="grid grid-cols-6 gap-1">
+                           {#each letterKeys as key (key)}
+                              <DropdownMenu.Item
+                                 class="justify-center px-1 font-mono"
+                                 onSelect={() => (shortcutKey = key)}
+                              >
+                                 {key}
+                              </DropdownMenu.Item>
+                           {/each}
+                        </DropdownMenu.Group>
+                        <DropdownMenu.Label class="px-2 text-xs text-muted-foreground">Numbers</DropdownMenu.Label>
+                        <DropdownMenu.Group class="grid grid-cols-5 gap-1">
+                           {#each numberKeys as key (key)}
+                              <DropdownMenu.Item
+                                 class="justify-center px-1 font-mono"
+                                 onSelect={() => (shortcutKey = key)}
+                              >
+                                 {key}
+                              </DropdownMenu.Item>
+                           {/each}
+                        </DropdownMenu.Group>
+                        <DropdownMenu.Label class="px-2 text-xs text-muted-foreground">Function keys</DropdownMenu.Label>
+                        <DropdownMenu.Group class="grid grid-cols-4 gap-1">
+                           {#each functionKeys as key (key)}
+                              <DropdownMenu.Item
+                                 class="justify-center px-1 font-mono"
+                                 onSelect={() => (shortcutKey = key)}
+                              >
+                                 {key}
+                              </DropdownMenu.Item>
+                           {/each}
+                        </DropdownMenu.Group>
+                     </DropdownMenu.Content>
+                  </DropdownMenu.Root>
+               </label>
             </div>
-
-            {#if scriptsError}
-               <Item.Root variant="outline" size="sm">
-                  <Item.Content>
-                     <Item.Title>Scripts unavailable</Item.Title>
-                     <Item.Description>{scriptsError}</Item.Description>
-                  </Item.Content>
-               </Item.Root>
-            {:else if !scriptsLoaded}
-               <Item.Root variant="outline" size="sm">
-                  <Item.Content>
-                     <Item.Title>Loading scripts…</Item.Title>
-                  </Item.Content>
-               </Item.Root>
-            {:else if visibleScripts.length === 0}
-               <Item.Root variant="outline" size="sm">
-                  <Item.Content>
-                     <Item.Title>{scripts.length ? "No matching scripts" : "No scripts available"}</Item.Title>
-                     <Item.Description>
-                        {scripts.length ? "Try another search." : "Check the Library tab and make sure scripts are installed."}
-                     </Item.Description>
-                  </Item.Content>
-               </Item.Root>
-            {:else}
-               <div class="grid max-h-60 gap-2 overflow-y-auto rounded-lg border border-border p-2 sm:grid-cols-2">
-                  {#each visibleScripts as script (script.filename)}
-                     {@const selected = selectedScripts.includes(script.filename)}
+   
+            <div class="space-y-3">
+               <div>
+                  <p class="text-sm font-medium">Modifier combination</p>
+                  <p class="mt-1 text-xs text-muted-foreground">Use a less common chord to avoid accidental triggers.</p>
+               </div>
+               <ButtonGroup.Root orientation="vertical" class="w-full">
+                  {#each modifierPresets as preset}
+                     {@const active = preset.modifiers.length === shortcutModifiers.length && preset.modifiers.every((modifier) => shortcutModifiers.includes(modifier))}
                      <Button
                         type="button"
-                        variant={selected ? "default" : "outline"}
-                        class="h-auto min-h-10 justify-start gap-2.5 text-left"
-                        aria-pressed={selected}
-                        onclick={() => toggleScript(script.filename)}
+                        variant={active ? "default" : "outline"}
+                        class="h-auto min-h-14 w-full justify-between gap-4 px-3 py-2.5 text-left"
+                        aria-pressed={active}
+                        onclick={() => (shortcutModifiers = [...preset.modifiers])}
                      >
-                        {#if selected}
-                           <Check class="size-4" aria-hidden="true" />
-                        {:else}
-                           <Plus class="size-4 text-muted-foreground" aria-hidden="true" />
-                        {/if}
-                        <span class="min-w-0 truncate">{script.name}</span>
+                        <span class="flex min-w-0 flex-col items-start gap-1">
+                           <span class="flex flex-wrap items-center gap-2">
+                              <span>{preset.label}</span>
+                              {#if preset.recommended}
+                                 <Badge variant="secondary" class="text-[0.65rem] bg-green-50 text-green-700 dark:bg-green-950 dark:text-green-300">Recommended</Badge>
+                              {/if}
+                           </span>
+                           <span class="text-xs font-normal opacity-75">{preset.description}</span>
+                        </span>
+                        <Kbd.Group class="shrink-0">
+                           {#each preset.modifiers as modifier (modifier)}
+                              <Kbd.Root>{modifierLabel[modifier]}</Kbd.Root>
+                           {/each}
+                        </Kbd.Group>
                      </Button>
                   {/each}
+               </ButtonGroup.Root>
+            </div>
+   
+            <div class="space-y-3">
+               <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <div>
+                     <p class="text-sm font-medium">Scripts to run</p>
+                     <p class="mt-1 text-xs text-muted-foreground">Runs in the order selected.</p>
+                  </div>
+                  <div class="flex items-center gap-2">
+                     <Badge variant="secondary">{selectedScripts.length} selected</Badge>
+                     <InputGroup.Root class="w-full sm:max-w-64">
+                        <InputGroup.Input
+                           aria-label="Search scripts"
+                           bind:value={scriptSearch}
+                           placeholder="Search scripts..."
+                        />
+                        <InputGroup.Addon>
+                           <Search aria-hidden="true" />
+                        </InputGroup.Addon>
+                     </InputGroup.Root>
+                  </div>
                </div>
-            {/if}
-         </div>
-
-         <ButtonGroup.Root class="ml-auto">
-            {#if editingId}
-               <Button variant="outline" onclick={resetEditor}>
-                  <X aria-hidden="true" />
-                  Cancel
-               </Button>
-            {/if}
-            <Button onclick={saveShortcut} disabled={!scriptsLoaded || Boolean(scriptsError)}>
-               {#if editingId}
-                  <Check aria-hidden="true" />
+   
+               {#if scriptsError}
+                  <Item.Root variant="outline" size="sm">
+                     <Item.Content>
+                        <Item.Title>Scripts unavailable</Item.Title>
+                        <Item.Description>{scriptsError}</Item.Description>
+                     </Item.Content>
+                  </Item.Root>
+               {:else if !scriptsLoaded}
+                  <Item.Root variant="outline" size="sm">
+                     <Item.Content>
+                        <Item.Title>Loading scripts…</Item.Title>
+                     </Item.Content>
+                  </Item.Root>
+               {:else if visibleScripts.length === 0}
+                  <Item.Root variant="outline" size="sm">
+                     <Item.Content>
+                        <Item.Title>{scripts.length ? "No matching scripts" : "No scripts available"}</Item.Title>
+                        <Item.Description>
+                           {scripts.length ? "Try another search." : "Check the Library tab and make sure scripts are installed."}
+                        </Item.Description>
+                     </Item.Content>
+                  </Item.Root>
                {:else}
-                  <Plus aria-hidden="true" />
+                  <div class="grid max-h-60 gap-2 overflow-y-auto rounded-lg border border-border p-2 sm:grid-cols-2">
+                     {#each visibleScripts as script (script.filename)}
+                        {@const selected = selectedScripts.includes(script.filename)}
+                        <Button
+                           type="button"
+                           variant={selected ? "default" : "outline"}
+                           class="h-auto min-h-10 justify-start gap-2.5 text-left"
+                           aria-pressed={selected}
+                           onclick={() => toggleScript(script.filename)}
+                        >
+                           {#if selected}
+                              <Check class="size-4" aria-hidden="true" />
+                           {:else}
+                              <Plus class="size-4 text-muted-foreground" aria-hidden="true" />
+                           {/if}
+                           <span class="min-w-0 truncate">{script.name}</span>
+                        </Button>
+                     {/each}
+                  </div>
                {/if}
-               {editingId ? "Save changes" : "Add shortcut"}
-            </Button>
-         </ButtonGroup.Root>
-      </Card.Content>
-   </Card.Root>
+            </div>
+   
+            <ButtonGroup.Root class="ml-auto">
+               {#if editingId}
+                  <Button variant="outline" onclick={resetEditor}>
+                     <X aria-hidden="true" />
+                     Cancel
+                  </Button>
+               {/if}
+               <Button onclick={saveShortcut} disabled={!scriptsLoaded || Boolean(scriptsError)}>
+                  {#if editingId}
+                     <Check aria-hidden="true" />
+                  {:else}
+                     <Plus aria-hidden="true" />
+                  {/if}
+                  {editingId ? "Save changes" : "Add shortcut"}
+               </Button>
+            </ButtonGroup.Root>
+         </Collapsible.Content>
+      </Card.Root>
+   </Collapsible.Root>
 
 </div>
