@@ -20,7 +20,7 @@
       darkMode?: boolean;
       lightRays?: boolean;
       minimizeAfterLaunch?: boolean;
-      uiScale?: number[];
+      uiScale?: number;
       primaryColor?: string;
    };
 
@@ -28,7 +28,7 @@
       darkMode = $bindable(true),
       lightRays = $bindable(true),
       minimizeAfterLaunch = $bindable(false),
-      uiScale = $bindable([100]),
+      uiScale = $bindable(100),
       primaryColor = $bindable("#4b73ff")
    }: Props = $props();
 
@@ -93,9 +93,9 @@
                <Item.Content>
                   <Item.Title>UI scale</Item.Title>
                </Item.Content>
-               <Item.Description>{uiScale[0]}%</Item.Description>
+               <Item.Description>{uiScale}%</Item.Description>
             </div>
-            <Slider class= 'mb-2' bind:value={uiScale} min={80} max={120} step={5} aria-label="UI scale" />
+            <Slider type = "single" class= 'mb-2' bind:value={uiScale} min={80} max={120} step={5} aria-label="UI scale" />
          </Item.Root>
       </Card.Content>
    </Card.Root>

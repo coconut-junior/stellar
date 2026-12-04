@@ -35,7 +35,7 @@
    let darkMode = $state(true);
    let lightRays = $state(true);
    let minimizeAfterLaunch = $state(false);
-   let uiScale = $state([100]);
+   let uiScale = $state(100);
    let primaryColor = $state("#4b73ff");
    let settingsLoaded = $state(false);
    let downloadStatus = $state<DownloadStatus>({
@@ -63,11 +63,11 @@
       if (storedUiScale !== null) {
          try {
             const parsedUiScale = JSON.parse(storedUiScale);
-            if (Array.isArray(parsedUiScale) && parsedUiScale.length === 1 && parsedUiScale[0] >= 80 && parsedUiScale[0] <= 120) {
-               uiScale = [parsedUiScale[0]];
+            if (parsedUiScale && parsedUiScale >= 80 && parsedUiScale <= 120) {
+               uiScale = parsedUiScale;
             }
          } catch {
-            uiScale = [100];
+            uiScale = 100;
          }
       }
       if (storedPrimaryColor !== null && /^#[\da-f]{6}$/i.test(storedPrimaryColor)) {
@@ -102,7 +102,7 @@
 
 <LightRays class = "absolute {lightRays ? "opacity-40" : "opacity-0"}" raysOrigin="top-right" raysColor={primaryColor} saturation={darkMode ? 10 : 5} raysSpeed={1} />
 
-<main style={`zoom: ${uiScale[0] / 100}; --primary: ${primaryColor}`} class="{darkMode ? 'dark' : 'light'} bg-background text-foreground flex h-full w-full flex-col items-center gap-4 overflow-hidden absolute inset-0">
+<main style={`zoom: ${uiScale / 100}; --primary: ${primaryColor}`} class="{darkMode ? 'dark' : 'light'} bg-background text-foreground flex h-full w-full flex-col items-center gap-4 overflow-hidden absolute inset-0">
    <Tabs.Root bind:value={activeTab} class="relative flex min-h-0 flex-1 flex-col w-full px-6 pt-16 pb-6">
 
       <div class="absolute left-20 right-0 top-0 z-50 flex h-16 items-center gap-6 px-4">
