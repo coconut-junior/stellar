@@ -1,12 +1,14 @@
 <script lang="ts">
    import Info from "$lib/settings.svelte";
    import Automation from "$lib/automation.svelte";
+   import Shortcuts from "$lib/shortcuts.svelte";
    import * as Tabs from "$lib/components/ui/tabs/index.js";
    import { Spinner } from "$lib/components/ui/spinner/index.js";
    import { getCurrentWindow } from "@tauri-apps/api/window";
    import { onMount } from "svelte";
    import Library from '@lucide/svelte/icons/library-big';
    import SettingsIcon from '@lucide/svelte/icons/settings';
+   import KeyboardIcon from '@lucide/svelte/icons/keyboard';
    import LightRays from '$lib/components/LightRays.svelte';
   	import { Progress } from "$lib/components/ui/progress/index.js";
 
@@ -103,8 +105,9 @@
          </div>
 
          <!-- Tab Labels -->
-         <Tabs.List class="grid grid-cols-2 bg-transparent gap-2">
+         <Tabs.List class="grid grid-cols-3 bg-transparent gap-2">
             <Tabs.Trigger class = 'p-2' value="automation"><Library/>Library</Tabs.Trigger>
+            <Tabs.Trigger value="shortcuts"><KeyboardIcon/>Shortcuts</Tabs.Trigger>
             <Tabs.Trigger value="info"><SettingsIcon/>Preferences</Tabs.Trigger>
          </Tabs.List>
 
@@ -123,6 +126,10 @@
             darkMode={darkMode}
             primaryColor={primaryColor}
          />
+      </Tabs.Content>
+
+      <Tabs.Content value="shortcuts" class="min-h-0 w-full flex-1 overflow-y-auto p-1 pb-10">
+         <Shortcuts />
       </Tabs.Content>
 
       <Tabs.Content value="info" class="min-h-0 w-full flex-1 overflow-y-auto p-1 pb-10">
