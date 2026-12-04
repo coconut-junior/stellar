@@ -1,10 +1,22 @@
 <script lang="ts">
    import { invoke } from "@tauri-apps/api/core";
    import { onMount } from "svelte";
+   import Check from "@lucide/svelte/icons/check";
+   import Keyboard from "@lucide/svelte/icons/keyboard";
+   import Pencil from "@lucide/svelte/icons/pencil";
+   import Play from "@lucide/svelte/icons/play";
+   import Plus from "@lucide/svelte/icons/plus";
+   import Search from "@lucide/svelte/icons/search";
+   import ShieldCheck from "@lucide/svelte/icons/shield-check";
+   import Trash2 from "@lucide/svelte/icons/trash-2";
+   import X from "@lucide/svelte/icons/x";
+   import Zap from "@lucide/svelte/icons/zap";
    import { Badge } from "$lib/components/ui/badge/index.js";
    import { Button } from "$lib/components/ui/button";
+   import * as ButtonGroup from "$lib/components/ui/button-group/index.js";
    import * as Card from "$lib/components/ui/card/index.js";
    import { Input } from "$lib/components/ui/input/index.js";
+   import * as InputGroup from "$lib/components/ui/input-group/index.js";
    import * as Item from "$lib/components/ui/item/index.js";
    import * as Kbd from "$lib/components/ui/kbd/index.js";
    import { Toaster } from "$lib/components/ui/sonner/index.js";
@@ -35,10 +47,28 @@
       Alt: "⌥",
       Shift: "⇧"
    };
-   const modifierPresets: { label: string; detail: string; modifiers: Modifier[] }[] = [
-      { label: "Hyper", detail: "⌘ ⌃ ⌥ ⇧ · Recommended", modifiers: ["Meta", "Control", "Alt", "Shift"] },
-      { label: "Control + Option + Shift", detail: "⌃ ⌥ ⇧", modifiers: ["Control", "Alt", "Shift"] },
-      { label: "Command + Control + Option", detail: "⌘ ⌃ ⌥", modifiers: ["Meta", "Control", "Alt"] }
+   const modifierPresets: {
+      label: string;
+      description: string;
+      modifiers: Modifier[];
+      recommended?: boolean;
+   }[] = [
+      {
+         label: "Hyper",
+         description: "Least likely to conflict with system or app shortcuts",
+         modifiers: ["Meta", "Control", "Alt", "Shift"],
+         recommended: true
+      },
+      {
+         label: "Control + Option + Shift",
+         description: "A less common three-modifier combination",
+         modifiers: ["Control", "Alt", "Shift"]
+      },
+      {
+         label: "Command + Control + Option",
+         description: "A less common three-modifier combination",
+         modifiers: ["Meta", "Control", "Alt"]
+      }
    ];
 
    let shortcuts = $state<Shortcut[]>([]);
@@ -273,20 +303,26 @@
       <Card.Header>
          <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div>
-               <Card.Title class="flex items-center gap-2">
-                  <span aria-hidden="true">⌘</span>
+               <Card.Title class="flex items-center gap-2.5">
+                  <Keyboard class="size-5 text-primary" aria-hidden="true" />
                   Keyboard shortcuts
                </Card.Title>
-               <Card.Description class="mt-1">
+               <Card.Description class="mt-1.5">
                   Run one or more InDesign scripts with a key combination.
                </Card.Description>
             </div>
-            <Badge variant="outline">Works while Stellar is focused</Badge>
+            <Badge variant="outline" class="gap-1.5 self-start">
+               <Zap aria-hidden="true" />
+               While Stellar is focused
+            </Badge>
          </div>
       </Card.Header>
-      <Card.Content class="space-y-3">
-         <Item.Root variant="outline" size="sm">
-            <Item.Content>
+      <Card.Content>
+         <Item.Root variant="outline" size="sm" class="items-start gap-3">
+            <Item.Media variant="icon" class="mt-0.5 rounded-md bg-primary/10 p-2 text-primary">
+               <ShieldCheck aria-hidden="true" />
+            </Item.Media>
+            <Item.Content class="gap-1">
                <Item.Title>Choose combinations that stay out of the way</Item.Title>
                <Item.Description>
                   Hyper (⌘ + ⌃ + ⌥ + ⇧) is the safest choice. Avoid common system and app shortcuts such as ⌘C, ⌘Q, or ⌘Tab.
@@ -299,18 +335,26 @@
 
    <Card.Root>
       <Card.Header>
-         <Card.Title>{editingId ? "Edit shortcut" : "Create a shortcut"}</Card.Title>
+         <Card.Title class="flex items-center gap-2">
+            {#if editingId}
+               <Pencil class="size-4 text-primary" aria-hidden="true" />
+               Edit shortcut
+            {:else}
+               <Plus class="size-4 text-primary" aria-hidden="true" />
+               Create a shortcut
+            {/if}
+         </Card.Title>
          <Card.Description>Choose a memorable key and assign one or more scripts.</Card.Description>
       </Card.Header>
-      <Card.Content class="space-y-5">
-         <div class="grid gap-4 sm:grid-cols-2">
-            <label class="space-y-2 text-sm font-medium">
+      <Card.Content class="space-y-6">
+         <div class="grid gap-5 sm:grid-cols-2">
+            <label class="block space-y-2 text-sm font-medium">
                Shortcut name
                <Input bind:value={shortcutName} placeholder="e.g. Export for review" maxlength={60} />
             </label>
-            <label class="space-y-2 text-sm font-medium">
+            <label class="block space-y-2 text-sm font-medium">
                Trigger key
-               <div class="flex items-center gap-2">
+               <div class="flex flex-wrap items-center gap-2">
                   <Kbd.Group class="min-h-9 min-w-24 justify-center rounded-md border border-input bg-muted px-3">
                      {#each modifierOrder.filter((modifier) => shortcutModifiers.includes(modifier)) as modifier (modifier)}
                         <Kbd.Root>{modifierLabel[modifier]}</Kbd.Root>
@@ -333,37 +377,59 @@
             </label>
          </div>
 
-         <div class="space-y-2">
-            <p class="text-sm font-medium">Modifier combination</p>
-            <div class="grid gap-2 sm:grid-cols-3">
+         <div class="space-y-3">
+            <div>
+               <p class="text-sm font-medium">Modifier combination</p>
+               <p class="mt-1 text-xs text-muted-foreground">Use a less common chord to avoid accidental triggers.</p>
+            </div>
+            <ButtonGroup.Root orientation="vertical" class="w-full">
                {#each modifierPresets as preset}
                   {@const active = preset.modifiers.length === shortcutModifiers.length && preset.modifiers.every((modifier) => shortcutModifiers.includes(modifier))}
                   <Button
                      type="button"
                      variant={active ? "default" : "outline"}
-                     class="h-auto min-h-12 flex-col items-start py-2 text-left"
+                     class="h-auto min-h-14 w-full justify-between gap-4 px-3 py-2.5 text-left"
                      aria-pressed={active}
                      onclick={() => (shortcutModifiers = [...preset.modifiers])}
                   >
-                     <span>{preset.label}</span>
-                     <span class="text-xs opacity-75">{preset.detail}</span>
+                     <span class="flex min-w-0 flex-col items-start gap-1">
+                        <span class="flex flex-wrap items-center gap-2">
+                           <span>{preset.label}</span>
+                           {#if preset.recommended}
+                              <Badge variant="secondary" class="text-[0.65rem]">Recommended</Badge>
+                           {/if}
+                        </span>
+                        <span class="text-xs font-normal opacity-75">{preset.description}</span>
+                     </span>
+                     <Kbd.Group class="shrink-0">
+                        {#each preset.modifiers as modifier (modifier)}
+                           <Kbd.Root>{modifierLabel[modifier]}</Kbd.Root>
+                        {/each}
+                     </Kbd.Group>
                   </Button>
                {/each}
-            </div>
+            </ButtonGroup.Root>
          </div>
 
-         <div class="space-y-2">
-            <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+         <div class="space-y-3">
+            <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                <div>
                   <p class="text-sm font-medium">Scripts to run</p>
-                  <p class="text-xs text-muted-foreground">{selectedScripts.length} selected · runs in order shown</p>
+                  <p class="mt-1 text-xs text-muted-foreground">Runs in the order selected.</p>
                </div>
-               <Input
-                  aria-label="Search scripts"
-                  bind:value={scriptSearch}
-                  placeholder="Search scripts..."
-                  class="sm:max-w-64"
-               />
+               <div class="flex items-center gap-2">
+                  <Badge variant="secondary">{selectedScripts.length} selected</Badge>
+                  <InputGroup.Root class="w-full sm:max-w-64">
+                     <InputGroup.Input
+                        aria-label="Search scripts"
+                        bind:value={scriptSearch}
+                        placeholder="Search scripts..."
+                     />
+                     <InputGroup.Addon>
+                        <Search aria-hidden="true" />
+                     </InputGroup.Addon>
+                  </InputGroup.Root>
+               </div>
             </div>
 
             {#if scriptsError}
@@ -389,16 +455,21 @@
                   </Item.Content>
                </Item.Root>
             {:else}
-               <div class="grid max-h-56 gap-2 overflow-y-auto rounded-lg border border-border p-2 sm:grid-cols-2">
+               <div class="grid max-h-60 gap-2 overflow-y-auto rounded-lg border border-border p-2 sm:grid-cols-2">
                   {#each visibleScripts as script (script.filename)}
                      {@const selected = selectedScripts.includes(script.filename)}
                      <Button
                         type="button"
                         variant={selected ? "default" : "outline"}
-                        class="h-auto min-h-10 justify-start text-left"
+                        class="h-auto min-h-10 justify-start gap-2.5 text-left"
                         aria-pressed={selected}
                         onclick={() => toggleScript(script.filename)}
                      >
+                        {#if selected}
+                           <Check class="size-4" aria-hidden="true" />
+                        {:else}
+                           <Plus class="size-4 text-muted-foreground" aria-hidden="true" />
+                        {/if}
                         <span class="min-w-0 truncate">{script.name}</span>
                      </Button>
                   {/each}
@@ -406,64 +477,104 @@
             {/if}
          </div>
 
-         <div class="flex flex-wrap justify-end gap-2">
+         <ButtonGroup.Root class="ml-auto">
             {#if editingId}
-               <Button variant="outline" onclick={resetEditor}>Cancel</Button>
+               <Button variant="outline" onclick={resetEditor}>
+                  <X aria-hidden="true" />
+                  Cancel
+               </Button>
             {/if}
             <Button onclick={saveShortcut} disabled={!scriptsLoaded || Boolean(scriptsError)}>
+               {#if editingId}
+                  <Check aria-hidden="true" />
+               {:else}
+                  <Plus aria-hidden="true" />
+               {/if}
                {editingId ? "Save changes" : "Add shortcut"}
             </Button>
-         </div>
+         </ButtonGroup.Root>
       </Card.Content>
    </Card.Root>
 
    <Card.Root>
       <Card.Header>
-         <Card.Title>Configured shortcuts</Card.Title>
+         <Card.Title class="flex items-center gap-2">
+            <Zap class="size-4 text-primary" aria-hidden="true" />
+            Configured shortcuts
+         </Card.Title>
          <Card.Description>{shortcuts.length} shortcut{shortcuts.length === 1 ? "" : "s"} saved on this device.</Card.Description>
       </Card.Header>
-      <Card.Content class="space-y-2">
+      <Card.Content class="space-y-3">
          {#if shortcuts.length === 0}
             <Item.Root variant="outline" size="sm">
-               <Item.Content>
+               <Item.Media variant="icon" class="rounded-md bg-muted p-2 text-muted-foreground">
+                  <Keyboard aria-hidden="true" />
+               </Item.Media>
+               <Item.Content class="gap-1">
                   <Item.Title>No shortcuts yet</Item.Title>
                   <Item.Description>Create one above to quickly run your favorite scripts.</Item.Description>
                </Item.Content>
             </Item.Root>
          {:else}
             {#each shortcuts as shortcut (shortcut.id)}
-               <Item.Root variant="outline" size="sm" class="flex-wrap gap-3 sm:flex-nowrap">
-                  <Item.Content class="min-w-0">
-                     <div class="flex flex-wrap items-center gap-2">
+               <Item.Root variant="outline" size="sm" class="flex-wrap gap-4 sm:flex-nowrap">
+                  <Item.Media variant="icon" class="rounded-md bg-primary/10 p-2 text-primary">
+                     <Zap aria-hidden="true" />
+                  </Item.Media>
+                  <Item.Content class="min-w-0 gap-1.5">
+                     <div class="flex flex-wrap items-center gap-2.5">
                         <Item.Title>{shortcut.name}</Item.Title>
                         <Badge variant={shortcut.enabled ? "secondary" : "outline"}>{shortcut.enabled ? "Enabled" : "Paused"}</Badge>
                      </div>
-                     <Item.Description class="mt-1 flex flex-wrap items-center gap-2">
-                           <Kbd.Group>
-                              {#each modifierOrder.filter((modifier) => shortcut.modifiers.includes(modifier)) as modifier (modifier)}
-                                 <Kbd.Root>{modifierLabel[modifier]}</Kbd.Root>
-                              {/each}
-                              <Kbd.Root>{shortcut.key}</Kbd.Root>
-                           </Kbd.Group>
-                        <span>{shortcut.scripts.map((filename) => scripts.find((script) => script.filename === filename)?.name ?? filename).join(" → ")}</span>
+                     <Item.Description class="flex flex-wrap items-center gap-x-3 gap-y-2">
+                        <Kbd.Group>
+                           {#each modifierOrder.filter((modifier) => shortcut.modifiers.includes(modifier)) as modifier (modifier)}
+                              <Kbd.Root>{modifierLabel[modifier]}</Kbd.Root>
+                           {/each}
+                           <Kbd.Root>{shortcut.key}</Kbd.Root>
+                        </Kbd.Group>
+                        <span class="min-w-0">{shortcut.scripts.map((filename) => scripts.find((script) => script.filename === filename)?.name ?? filename).join(" → ")}</span>
                      </Item.Description>
                   </Item.Content>
-                  <div class="flex items-center gap-1">
-                     <Switch
-                        checked={shortcut.enabled}
-                        aria-label={`${shortcut.enabled ? "Pause" : "Enable"} ${shortcut.name}`}
-                        onCheckedChange={(enabled: boolean) => setEnabled(shortcut.id, enabled)}
-                     />
+                  <div class="flex w-full shrink-0 items-center justify-between gap-3 sm:w-auto sm:justify-end">
+                     <div class="flex items-center gap-2">
+                        <span class="text-xs text-muted-foreground">{shortcut.enabled ? "On" : "Off"}</span>
+                        <Switch
+                           checked={shortcut.enabled}
+                           aria-label={`${shortcut.enabled ? "Pause" : "Enable"} ${shortcut.name}`}
+                           onCheckedChange={(enabled: boolean) => setEnabled(shortcut.id, enabled)}
+                        />
+                     </div>
+                     <ButtonGroup.Root>
                      <Button
                         size="sm"
                         variant="outline"
                         disabled={!shortcut.enabled || runningIds.includes(shortcut.id)}
                         onclick={() => launchShortcut(shortcut)}
                      >
+                        <Play aria-hidden="true" />
                         {runningIds.includes(shortcut.id) ? "Running…" : "Run"}
                      </Button>
-                     <Button size="sm" variant="outline" onclick={() => startEditing(shortcut)}>Edit</Button>
-                     <Button size="sm" variant="ghost" aria-label={`Delete ${shortcut.name}`} onclick={() => deleteShortcut(shortcut.id)}>Delete</Button>
+                     <Button
+                        size="icon-sm"
+                        variant="outline"
+                        aria-label={`Edit ${shortcut.name}`}
+                        title="Edit shortcut"
+                        onclick={() => startEditing(shortcut)}
+                     >
+                        <Pencil aria-hidden="true" />
+                     </Button>
+                     <Button
+                        size="icon-sm"
+                        variant="outline"
+                        class="text-destructive hover:text-destructive"
+                        aria-label={`Delete ${shortcut.name}`}
+                        title="Delete shortcut"
+                        onclick={() => deleteShortcut(shortcut.id)}
+                     >
+                        <Trash2 aria-hidden="true" />
+                     </Button>
+                     </ButtonGroup.Root>
                   </div>
                </Item.Root>
             {/each}
