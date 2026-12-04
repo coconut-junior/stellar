@@ -2,6 +2,7 @@
    import { invoke } from "@tauri-apps/api/core";
    import { onMount } from "svelte";
    import Check from "@lucide/svelte/icons/check";
+   import ChevronDown from "@lucide/svelte/icons/chevron-down";
    import Keyboard from "@lucide/svelte/icons/keyboard";
    import Pencil from "@lucide/svelte/icons/pencil";
    import Plus from "@lucide/svelte/icons/plus";
@@ -10,9 +11,10 @@
    import X from "@lucide/svelte/icons/x";
    import Zap from "@lucide/svelte/icons/zap";
    import { Badge } from "$lib/components/ui/badge/index.js";
-   import { Button } from "$lib/components/ui/button";
+   import { Button, buttonVariants } from "$lib/components/ui/button";
    import * as ButtonGroup from "$lib/components/ui/button-group/index.js";
    import * as Card from "$lib/components/ui/card/index.js";
+   import * as DropdownMenu from "$lib/components/ui/dropdown-menu/index.js";
    import * as Empty from "$lib/components/ui/empty/index.js";
    import { Input } from "$lib/components/ui/input/index.js";
    import * as InputGroup from "$lib/components/ui/input-group/index.js";
@@ -21,7 +23,7 @@
    import { Toaster } from "$lib/components/ui/sonner/index.js";
    import { Switch } from "$lib/components/ui/switch/index.js";
    import { toast } from "svelte-sonner";
-   import { isInDesignDoScriptNotUnderstoodError } from "$lib/utils";
+   import { cn, isInDesignDoScriptNotUnderstoodError } from "$lib/utils";
 
    type Modifier = "Meta" | "Control" | "Alt" | "Shift";
    type Shortcut = {
@@ -46,6 +48,9 @@
 
    const storageKey = "stellar-keyboard-shortcuts";
    const modifierOrder: Modifier[] = ["Meta", "Control", "Alt", "Shift"];
+   const letterKeys = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+   const numberKeys = "0123456789".split("");
+   const functionKeys = Array.from({ length: 12 }, (_, index) => `F${index + 1}`);
    const modifierLabel: Record<Modifier, string> = {
       Meta: "⌘",
       Control: "⌃",
@@ -240,7 +245,10 @@
    function isEditableTarget(target: EventTarget | null) {
       return (
          target instanceof HTMLElement &&
-         (target.isContentEditable || target.closest("input, textarea, select, [contenteditable='true']") !== null)
+         (target.isContentEditable ||
+            target.closest(
+               "input, textarea, select, [contenteditable='true'], [data-slot='dropdown-menu-trigger'], [data-slot='dropdown-menu-content']"
+            ) !== null)
       );
    }
 
@@ -300,9 +308,6 @@
       }
    }
 
-   function handleKeyInput(event: Event) {
-      shortcutKey = (event.currentTarget as HTMLInputElement).value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 3);
-   }
 </script>
 
 <svelte:window onkeydown={handleShortcutKeydown} />
@@ -342,7 +347,6 @@
                   <Item.Content class="min-w-0 gap-1.5">
                      <div class="flex flex-wrap items-center gap-2.5">
                         <Item.Title>{shortcut.name}</Item.Title>
-                        <Badge variant={shortcut.enabled ? "secondary" : "destructive"}>{shortcut.enabled ? "Enabled" : "Disabled"}</Badge>
                      </div>
                      <Item.Description class="flex flex-wrap items-center gap-x-3 gap-y-2">
                         <Kbd.Group>
@@ -404,9 +408,9 @@
          <Card.Description>Choose a memorable key and assign one or more scripts.</Card.Description>
       </Card.Header>
       <Card.Content class="space-y-6">
-         <div class="grid gap-5 sm:grid-cols-2">
+         <div class="flex flex-wrap gap-5">
             <label class="flex min-w-0 flex-col gap-2">
-               <span class="text-sm font-medium">Shortcut name</span>
+               <span class="text-sm font-medium">Name</span>
                <Input
                   bind:value={shortcutName}
                   placeholder="e.g. Export for review"
@@ -415,7 +419,7 @@
                />
             </label>
             <label class="flex min-w-0 flex-col gap-2">
-               <span class="text-sm font-medium">Trigger key</span>
+               <span class="text-sm font-medium">Modifier keys</span>
                <div class="items-center gap-2">
                   <Kbd.Group class="h-9 min-w-0 justify-center rounded-md px-3">
                      {#each modifierOrder.filter((modifier) => shortcutModifiers.includes(modifier)) as modifier (modifier)}
@@ -427,15 +431,54 @@
                         <span class="text-xs text-muted-foreground">Choose modifiers</span>
                      {/if}
                   </Kbd.Group>
-                  <Input
-                     aria-label="Shortcut trigger key"
-                     bind:value={shortcutKey}
-                     oninput={handleKeyInput}
-                     placeholder="A"
-                     maxlength={3}
-                     class="h-9 w-20 shrink-0 text-center font-mono uppercase"
-                  />
                </div>
+            </label>
+            <label class="flex min-w-0 flex-col gap-2">
+               <span class="text-sm font-medium">Trigger key</span>
+               <DropdownMenu.Root>
+                  <DropdownMenu.Trigger
+                     class={cn(buttonVariants({ variant: "outline", size: "lg" }), "w-24 justify-between font-mono")}
+                     aria-label="Shortcut trigger key"
+                  >
+                     <span>{shortcutKey || "Choose"}</span>
+                     <ChevronDown class="size-4 text-muted-foreground" aria-hidden="true" />
+                  </DropdownMenu.Trigger>
+                  <DropdownMenu.Content class={cn(darkMode && "dark", "w-56 space-y-1")} align="start">
+                     <DropdownMenu.Label class="px-2 text-xs text-muted-foreground">Letters</DropdownMenu.Label>
+                     <DropdownMenu.Group class="grid grid-cols-6 gap-1">
+                        {#each letterKeys as key (key)}
+                           <DropdownMenu.Item
+                              class="justify-center px-1 font-mono"
+                              onSelect={() => (shortcutKey = key)}
+                           >
+                              {key}
+                           </DropdownMenu.Item>
+                        {/each}
+                     </DropdownMenu.Group>
+                     <DropdownMenu.Label class="px-2 text-xs text-muted-foreground">Numbers</DropdownMenu.Label>
+                     <DropdownMenu.Group class="grid grid-cols-5 gap-1">
+                        {#each numberKeys as key (key)}
+                           <DropdownMenu.Item
+                              class="justify-center px-1 font-mono"
+                              onSelect={() => (shortcutKey = key)}
+                           >
+                              {key}
+                           </DropdownMenu.Item>
+                        {/each}
+                     </DropdownMenu.Group>
+                     <DropdownMenu.Label class="px-2 text-xs text-muted-foreground">Function keys</DropdownMenu.Label>
+                     <DropdownMenu.Group class="grid grid-cols-4 gap-1">
+                        {#each functionKeys as key (key)}
+                           <DropdownMenu.Item
+                              class="justify-center px-1 font-mono"
+                              onSelect={() => (shortcutKey = key)}
+                           >
+                              {key}
+                           </DropdownMenu.Item>
+                        {/each}
+                     </DropdownMenu.Group>
+                  </DropdownMenu.Content>
+               </DropdownMenu.Root>
             </label>
          </div>
 
