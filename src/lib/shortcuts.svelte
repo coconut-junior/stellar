@@ -15,6 +15,7 @@
    import { Button } from "$lib/components/ui/button";
    import * as ButtonGroup from "$lib/components/ui/button-group/index.js";
    import * as Card from "$lib/components/ui/card/index.js";
+   import * as Empty from "$lib/components/ui/empty/index.js";
    import { Input } from "$lib/components/ui/input/index.js";
    import * as InputGroup from "$lib/components/ui/input-group/index.js";
    import * as Item from "$lib/components/ui/item/index.js";
@@ -299,37 +300,98 @@
 <Toaster />
 
 <div class="mx-auto flex w-full max-w-5xl flex-col gap-4 py-4">
+   
+
    <Card.Root>
       <Card.Header>
-         <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-            <div>
-               <Card.Title class="flex items-center gap-2.5">
-                  <Keyboard class="size-5 text-primary" aria-hidden="true" />
-                  Keyboard shortcuts
-               </Card.Title>
-               <Card.Description class="mt-1.5">
-                  Run one or more InDesign scripts with a key combination.
-               </Card.Description>
-            </div>
+         <Card.Title class="flex items-center gap-2">
+            <Keyboard class="size-5 text-primary" aria-hidden="true" />
+            Configured shortcuts
             <Badge variant="outline" class="gap-1.5 self-start">
                <Zap aria-hidden="true" />
                While Stellar is focused
             </Badge>
-         </div>
+         </Card.Title>
+         <Card.Description>{shortcuts.length} shortcut{shortcuts.length === 1 ? "" : "s"} saved on this device.</Card.Description>
+         
       </Card.Header>
-      <Card.Content>
-         <Item.Root variant="outline" size="sm" class="items-start gap-3">
-            <Item.Media variant="icon" class="mt-0.5 rounded-md bg-primary/10 p-2 text-primary">
-               <ShieldCheck aria-hidden="true" />
-            </Item.Media>
-            <Item.Content class="gap-1">
-               <Item.Title>Choose combinations that stay out of the way</Item.Title>
-               <Item.Description>
-                  Hyper (⌘ + ⌃ + ⌥ + ⇧) is the safest choice. Avoid common system and app shortcuts such as ⌘C, ⌘Q, or ⌘Tab.
-                  Shortcuts only trigger while the Stellar window is focused.
-               </Item.Description>
-            </Item.Content>
-         </Item.Root>
+      <Card.Content class="space-y-3">
+         {#if shortcuts.length === 0}
+            <Empty.Root class="min-h-40 border border-border">
+               <Empty.Header>
+                  <Empty.Media variant="icon" class="size-10 rounded-xl bg-muted">
+                     <Keyboard aria-hidden="true" />
+                  </Empty.Media>
+                  <Empty.Title>No shortcuts yet</Empty.Title>
+                  <Empty.Description>
+                     Create a shortcut below to quickly run one or more InDesign scripts.
+                  </Empty.Description>
+               </Empty.Header>
+            </Empty.Root>
+         {:else}
+            {#each shortcuts as shortcut (shortcut.id)}
+               <Item.Root variant="outline" size="sm" class="flex-wrap gap-4 sm:flex-nowrap">
+                  <Item.Media variant="icon" class="rounded-md bg-primary/10 p-2 text-primary">
+                     <Zap aria-hidden="true" />
+                  </Item.Media>
+                  <Item.Content class="min-w-0 gap-1.5">
+                     <div class="flex flex-wrap items-center gap-2.5">
+                        <Item.Title>{shortcut.name}</Item.Title>
+                        <Badge variant={shortcut.enabled ? "secondary" : "outline"}>{shortcut.enabled ? "Enabled" : "Paused"}</Badge>
+                     </div>
+                     <Item.Description class="flex flex-wrap items-center gap-x-3 gap-y-2">
+                        <Kbd.Group>
+                           {#each modifierOrder.filter((modifier) => shortcut.modifiers.includes(modifier)) as modifier (modifier)}
+                              <Kbd.Root>{modifierLabel[modifier]}</Kbd.Root>
+                           {/each}
+                           <Kbd.Root>{shortcut.key}</Kbd.Root>
+                        </Kbd.Group>
+                        <span class="min-w-0">{shortcut.scripts.map((filename) => scripts.find((script) => script.filename === filename)?.name ?? filename).join(" → ")}</span>
+                     </Item.Description>
+                  </Item.Content>
+                  <div class="flex w-full shrink-0 items-center justify-between gap-3 sm:w-auto sm:justify-end">
+                     <div class="flex items-center gap-2">
+                        <span class="text-xs text-muted-foreground">{shortcut.enabled ? "On" : "Off"}</span>
+                        <Switch
+                           checked={shortcut.enabled}
+                           aria-label={`${shortcut.enabled ? "Pause" : "Enable"} ${shortcut.name}`}
+                           onCheckedChange={(enabled: boolean) => setEnabled(shortcut.id, enabled)}
+                        />
+                     </div>
+                     <ButtonGroup.Root>
+                        <Button
+                           size="sm"
+                           variant="outline"
+                           disabled={!shortcut.enabled || runningIds.includes(shortcut.id)}
+                           onclick={() => launchShortcut(shortcut)}
+                        >
+                           <Play aria-hidden="true" />
+                           {runningIds.includes(shortcut.id) ? "Running…" : "Run"}
+                        </Button>
+                        <Button
+                           size="icon-sm"
+                           variant="outline"
+                           aria-label={`Edit ${shortcut.name}`}
+                           title="Edit shortcut"
+                           onclick={() => startEditing(shortcut)}
+                        >
+                           <Pencil aria-hidden="true" />
+                        </Button>
+                        <Button
+                           size="icon-sm"
+                           variant="outline"
+                           class="text-destructive hover:text-destructive"
+                           aria-label={`Delete ${shortcut.name}`}
+                           title="Delete shortcut"
+                           onclick={() => deleteShortcut(shortcut.id)}
+                        >
+                           <Trash2 aria-hidden="true" />
+                        </Button>
+                     </ButtonGroup.Root>
+                  </div>
+               </Item.Root>
+            {/each}
+         {/if}
       </Card.Content>
    </Card.Root>
 
@@ -496,89 +558,4 @@
       </Card.Content>
    </Card.Root>
 
-   <Card.Root>
-      <Card.Header>
-         <Card.Title class="flex items-center gap-2">
-            <Zap class="size-4 text-primary" aria-hidden="true" />
-            Configured shortcuts
-         </Card.Title>
-         <Card.Description>{shortcuts.length} shortcut{shortcuts.length === 1 ? "" : "s"} saved on this device.</Card.Description>
-      </Card.Header>
-      <Card.Content class="space-y-3">
-         {#if shortcuts.length === 0}
-            <Item.Root variant="outline" size="sm">
-               <Item.Media variant="icon" class="rounded-md bg-muted p-2 text-muted-foreground">
-                  <Keyboard aria-hidden="true" />
-               </Item.Media>
-               <Item.Content class="gap-1">
-                  <Item.Title>No shortcuts yet</Item.Title>
-                  <Item.Description>Create one above to quickly run your favorite scripts.</Item.Description>
-               </Item.Content>
-            </Item.Root>
-         {:else}
-            {#each shortcuts as shortcut (shortcut.id)}
-               <Item.Root variant="outline" size="sm" class="flex-wrap gap-4 sm:flex-nowrap">
-                  <Item.Media variant="icon" class="rounded-md bg-primary/10 p-2 text-primary">
-                     <Zap aria-hidden="true" />
-                  </Item.Media>
-                  <Item.Content class="min-w-0 gap-1.5">
-                     <div class="flex flex-wrap items-center gap-2.5">
-                        <Item.Title>{shortcut.name}</Item.Title>
-                        <Badge variant={shortcut.enabled ? "secondary" : "outline"}>{shortcut.enabled ? "Enabled" : "Paused"}</Badge>
-                     </div>
-                     <Item.Description class="flex flex-wrap items-center gap-x-3 gap-y-2">
-                        <Kbd.Group>
-                           {#each modifierOrder.filter((modifier) => shortcut.modifiers.includes(modifier)) as modifier (modifier)}
-                              <Kbd.Root>{modifierLabel[modifier]}</Kbd.Root>
-                           {/each}
-                           <Kbd.Root>{shortcut.key}</Kbd.Root>
-                        </Kbd.Group>
-                        <span class="min-w-0">{shortcut.scripts.map((filename) => scripts.find((script) => script.filename === filename)?.name ?? filename).join(" → ")}</span>
-                     </Item.Description>
-                  </Item.Content>
-                  <div class="flex w-full shrink-0 items-center justify-between gap-3 sm:w-auto sm:justify-end">
-                     <div class="flex items-center gap-2">
-                        <span class="text-xs text-muted-foreground">{shortcut.enabled ? "On" : "Off"}</span>
-                        <Switch
-                           checked={shortcut.enabled}
-                           aria-label={`${shortcut.enabled ? "Pause" : "Enable"} ${shortcut.name}`}
-                           onCheckedChange={(enabled: boolean) => setEnabled(shortcut.id, enabled)}
-                        />
-                     </div>
-                     <ButtonGroup.Root>
-                     <Button
-                        size="sm"
-                        variant="outline"
-                        disabled={!shortcut.enabled || runningIds.includes(shortcut.id)}
-                        onclick={() => launchShortcut(shortcut)}
-                     >
-                        <Play aria-hidden="true" />
-                        {runningIds.includes(shortcut.id) ? "Running…" : "Run"}
-                     </Button>
-                     <Button
-                        size="icon-sm"
-                        variant="outline"
-                        aria-label={`Edit ${shortcut.name}`}
-                        title="Edit shortcut"
-                        onclick={() => startEditing(shortcut)}
-                     >
-                        <Pencil aria-hidden="true" />
-                     </Button>
-                     <Button
-                        size="icon-sm"
-                        variant="outline"
-                        class="text-destructive hover:text-destructive"
-                        aria-label={`Delete ${shortcut.name}`}
-                        title="Delete shortcut"
-                        onclick={() => deleteShortcut(shortcut.id)}
-                     >
-                        <Trash2 aria-hidden="true" />
-                     </Button>
-                     </ButtonGroup.Root>
-                  </div>
-               </Item.Root>
-            {/each}
-         {/if}
-      </Card.Content>
-   </Card.Root>
 </div>
