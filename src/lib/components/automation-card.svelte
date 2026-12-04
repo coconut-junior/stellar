@@ -44,7 +44,7 @@
    </Card.Header>
    <Card.Footer class="gap-1">
       <Button variant="outline" onclick={onLaunch}>
-         <Zap class="text-amber-500" />
+         <Zap data-icon="inline-start" class="text-amber-500" />
          Launch
       </Button>
       <ButtonGroup.Root>
@@ -54,7 +54,7 @@
                   <Button
                      {...props}
                      size="icon"
-                     variant="outline"
+                     variant="secondary"
                      aria-label={bookmarked ? `Remove ${script.name} favorite` : `Favorite ${script.name}`}
                      aria-pressed={bookmarked}
                      class={bookmarked ? "text-amber-500" : ""}
@@ -71,7 +71,7 @@
          <Tooltip.Root>
             <Tooltip.Trigger>
                {#snippet child({ props })}
-                  <Button {...props} size="icon" variant="outline" aria-label="Edit code" onclick={onEdit}>
+                  <Button {...props} size="icon" variant="secondary" aria-label="Edit code" onclick={onEdit}>
                      <CodeXML />
                   </Button>
                {/snippet}
@@ -86,7 +86,7 @@
                   <Button
                      {...props}
                      size="icon"
-                     variant="outline"
+                     variant="secondary"
                      aria-label={`More information about ${script.name}`}
                      onclick={onShowDetails}
                   >

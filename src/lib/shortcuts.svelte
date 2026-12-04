@@ -4,7 +4,6 @@
    import Check from "@lucide/svelte/icons/check";
    import Keyboard from "@lucide/svelte/icons/keyboard";
    import Pencil from "@lucide/svelte/icons/pencil";
-   import Play from "@lucide/svelte/icons/play";
    import Plus from "@lucide/svelte/icons/plus";
    import Search from "@lucide/svelte/icons/search";
    import Trash2 from "@lucide/svelte/icons/trash-2";
@@ -22,6 +21,7 @@
    import { Toaster } from "$lib/components/ui/sonner/index.js";
    import { Switch } from "$lib/components/ui/switch/index.js";
    import { toast } from "svelte-sonner";
+   import { isInDesignDoScriptNotUnderstoodError } from "$lib/utils";
 
    type Modifier = "Meta" | "Control" | "Alt" | "Shift";
    type Shortcut = {
@@ -38,6 +38,11 @@
       url: string;
       hidden: boolean;
    };
+   type Props = {
+      darkMode: boolean;
+   };
+
+   let { darkMode }: Props = $props();
 
    const storageKey = "stellar-keyboard-shortcuts";
    const modifierOrder: Modifier[] = ["Meta", "Control", "Alt", "Shift"];
@@ -278,7 +283,12 @@
                   minimizeAfterLaunch
                });
             } catch (error) {
-               failures.push(`${script?.name ?? filename}: ${String(error)}`);
+               const message = String(error);
+               if (isInDesignDoScriptNotUnderstoodError(error)) {
+                  console.warn(message);
+               } else {
+                  failures.push(`${script?.name ?? filename}: ${message}`);
+               }
             }
          }
       } finally {
@@ -286,7 +296,7 @@
       }
 
       if (failures.length > 0) {
-         alert(`Could not launch every script in “${shortcut.name}”:\n${failures.join("\n")}`);
+         alert(`InDesign returned an error for one or more scripts in “${shortcut.name}”:\n${failures.join("\n")}`);
       }
    }
 
@@ -296,23 +306,19 @@
 </script>
 
 <svelte:window onkeydown={handleShortcutKeydown} />
-<Toaster />
+<Toaster theme={darkMode ? "dark" : "light"} />
 
 <div class="mx-auto flex w-full max-w-5xl flex-col gap-4 py-4">
-   
-
    <Card.Root>
       <Card.Header>
          <Card.Title class="flex items-center gap-2">
             <Keyboard class="size-5 text-primary" aria-hidden="true" />
-            Configured shortcuts
+            Keyboard shortcuts
             <Badge variant="outline" class="gap-1.5 self-start">
                <Zap aria-hidden="true" />
-               While Stellar is focused
+               Run While Stellar is focused
             </Badge>
-         </Card.Title>
-         <Card.Description>{shortcuts.length} shortcut{shortcuts.length === 1 ? "" : "s"} saved on this device.</Card.Description>
-         
+         </Card.Title>         
       </Card.Header>
       <Card.Content class="space-y-3">
          {#if shortcuts.length === 0}
@@ -336,7 +342,7 @@
                   <Item.Content class="min-w-0 gap-1.5">
                      <div class="flex flex-wrap items-center gap-2.5">
                         <Item.Title>{shortcut.name}</Item.Title>
-                        <Badge variant={shortcut.enabled ? "secondary" : "outline"}>{shortcut.enabled ? "Enabled" : "Paused"}</Badge>
+                        <Badge variant={shortcut.enabled ? "secondary" : "destructive"}>{shortcut.enabled ? "Enabled" : "Disabled"}</Badge>
                      </div>
                      <Item.Description class="flex flex-wrap items-center gap-x-3 gap-y-2">
                         <Kbd.Group>
@@ -358,27 +364,17 @@
                         />
                      </div>
                      <ButtonGroup.Root>
+                        
                         <Button
-                           size="sm"
-                           variant="outline"
-                           disabled={!shortcut.enabled || runningIds.includes(shortcut.id)}
-                           onclick={() => launchShortcut(shortcut)}
-                        >
-                           <Play aria-hidden="true" />
-                           {runningIds.includes(shortcut.id) ? "Running…" : "Run"}
-                        </Button>
-                        <Button
-                           size="icon-sm"
-                           variant="outline"
+                           variant='secondary'
                            aria-label={`Edit ${shortcut.name}`}
                            title="Edit shortcut"
                            onclick={() => startEditing(shortcut)}
                         >
-                           <Pencil aria-hidden="true" />
+                           <Pencil data-icon="inline-start" /> Revise
                         </Button>
                         <Button
-                           size="icon-sm"
-                           variant="outline"
+                           variant="destructive"
                            class="text-destructive hover:text-destructive"
                            aria-label={`Delete ${shortcut.name}`}
                            title="Delete shortcut"
@@ -409,14 +405,19 @@
       </Card.Header>
       <Card.Content class="space-y-6">
          <div class="grid gap-5 sm:grid-cols-2">
-            <label class="block space-y-2 text-sm font-medium">
-               Shortcut name
-               <Input bind:value={shortcutName} placeholder="e.g. Export for review" maxlength={60} />
+            <label class="flex min-w-0 flex-col gap-2">
+               <span class="text-sm font-medium">Shortcut name</span>
+               <Input
+                  bind:value={shortcutName}
+                  placeholder="e.g. Export for review"
+                  maxlength={60}
+                  class="h-9"
+               />
             </label>
-            <label class="block space-y-2 text-sm font-medium">
-               Trigger key
-               <div class="flex flex-wrap items-center gap-2">
-                  <Kbd.Group class="min-h-9 min-w-24 justify-center rounded-md border border-input bg-muted px-3">
+            <label class="flex min-w-0 flex-col gap-2">
+               <span class="text-sm font-medium">Trigger key</span>
+               <div class="items-center gap-2">
+                  <Kbd.Group class="h-9 min-w-0 justify-center rounded-md px-3">
                      {#each modifierOrder.filter((modifier) => shortcutModifiers.includes(modifier)) as modifier (modifier)}
                         <Kbd.Root>{modifierLabel[modifier]}</Kbd.Root>
                      {/each}
@@ -432,7 +433,7 @@
                      oninput={handleKeyInput}
                      placeholder="A"
                      maxlength={3}
-                     class="max-w-24 font-mono uppercase"
+                     class="h-9 w-20 shrink-0 text-center font-mono uppercase"
                   />
                </div>
             </label>

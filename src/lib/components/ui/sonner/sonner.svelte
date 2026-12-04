@@ -7,12 +7,17 @@
 	import InfoIcon from '@lucide/svelte/icons/info';
 	import TriangleAlertIcon from '@lucide/svelte/icons/triangle-alert';
 
+	type Props = {
+		theme?: "light" | "dark" | "system";
+	};
+
+	let { theme = mode.current }: Props = $props();
 </script>
 
 <Sonner
-	theme={mode.current}
+	{theme}
 	class="toaster group"
-	style="--normal-bg: var(--color-popover); --normal-text: var(--color-popover-foreground); --normal-border: var(--color-border);"
+	style="--normal-bg: var(--popover); --normal-text: var(--popover-foreground); --normal-border: var(--border);"
 	toastOptions={{
 		classes: {
 			toast: "cn-toast",

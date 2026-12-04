@@ -3,6 +3,7 @@
    import { invoke } from '@tauri-apps/api/core';
    import { listen } from '@tauri-apps/api/event';
    import { onMount } from 'svelte';
+   import { isInDesignDoScriptNotUnderstoodError } from '$lib/utils';
    import { fly } from 'svelte/transition';
    import * as Card from "$lib/components/ui/card/index.js";
    import ScriptDetailsDrawer from "$lib/components/script-details-drawer.svelte";
@@ -219,7 +220,9 @@
          await invoke('run_script', { filename: script.filename, url, minimizeAfterLaunch });
       } catch (error) {
          const message = String(error);
-         if (message.toLowerCase().includes('automation permission')) {
+         if (isInDesignDoScriptNotUnderstoodError(error)) {
+            console.warn(message);
+         } else if (message.toLowerCase().includes('automation permission')) {
             console.error(message);
          } else {
             alert(message);
@@ -297,8 +300,8 @@
             {#if downloading}
                <span>Installing...</span>
             {:else}
-               <Update class="size-3" aria-hidden="true"/>
-               <span>Update Now</span>
+               <Update class="size-3" aria-hidden="true" data-icon="inline-start"/>
+               Update Now
             {/if}
          </Button>
       </div>

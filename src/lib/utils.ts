@@ -7,6 +7,11 @@ export function cn(...inputs: ClassValue[]) {
 	return twMerge(clsx(inputs));
 }
 
+export function isInDesignDoScriptNotUnderstoodError(error: unknown) {
+	const message = String(error).toLowerCase();
+	return message.includes("-1708") && message.includes("do script") && message.includes("understand");
+}
+
 type FlyAndScaleParams = {
 	y?: number;
 	x?: number;

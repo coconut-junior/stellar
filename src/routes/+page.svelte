@@ -129,7 +129,7 @@
       </Tabs.Content>
 
       <Tabs.Content value="shortcuts" class="min-h-0 w-full flex-1 overflow-y-auto p-1 pb-10">
-         <Shortcuts />
+         <Shortcuts {darkMode} />
       </Tabs.Content>
 
       <Tabs.Content value="info" class="min-h-0 w-full flex-1 overflow-y-auto p-1 pb-10">
