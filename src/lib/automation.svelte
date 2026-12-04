@@ -6,6 +6,7 @@
    import { isInDesignDoScriptNotUnderstoodError } from '$lib/utils';
    import { fly } from 'svelte/transition';
    import * as Card from "$lib/components/ui/card/index.js";
+   import * as Empty from "$lib/components/ui/empty/index.js";
    import ScriptDetailsDrawer from "$lib/components/script-details-drawer.svelte";
    import AutomationCard from "$lib/components/automation-card.svelte";
    import Update from '@lucide/svelte/icons/rotate-cw';
@@ -257,13 +258,17 @@
                </div>
 
             {:else}
-               <div class="flex flex-col items-center justify-center gap-2 rounded-lg border border-dashed px-6 py-8 text-center w-full">
-                  <Star class="size-6 text-muted-foreground" aria-hidden="true" />
-                  <p class="font-medium">No favorites yet</p>
-                  <p class="text-sm text-muted-foreground">
-                     Click the star on an automation to add it to your favorites.
-                  </p>
-               </div>
+               <Empty.Root class="min-h-40 border border-border">
+                  <Empty.Header>
+                     <Empty.Media variant="icon" class="size-10 rounded-xl bg-muted">
+                        <Star aria-hidden="true" />
+                     </Empty.Media>
+                     <Empty.Title>No favorites yet</Empty.Title>
+                     <Empty.Description>
+                        Click the star on an automation to add it to your favorites.
+                     </Empty.Description>
+                  </Empty.Header>
+               </Empty.Root>
             {/if}
 
       {/if}
