@@ -18,6 +18,7 @@
 
    type Props = {
       darkMode?: boolean;
+      lightRays?: boolean;
       minimizeAfterLaunch?: boolean;
       uiScale?: number[];
       primaryColor?: string;
@@ -25,6 +26,7 @@
 
    let {
       darkMode = $bindable(true),
+      lightRays = $bindable(true),
       minimizeAfterLaunch = $bindable(false),
       uiScale = $bindable([100]),
       primaryColor = $bindable("#4b73ff")
@@ -62,6 +64,13 @@
                <Item.Title>Dark mode</Item.Title>
             </Item.Content>
             <Switch bind:checked={darkMode} aria-label="Dark mode" />
+         </Item.Root>
+
+         <Item.Root size="sm" variant="outline">
+            <Item.Content>
+               <Item.Title>Light ray effect</Item.Title>
+            </Item.Content>
+            <Switch bind:checked={lightRays} aria-label="Light Ray Effect" />
          </Item.Root>
 
          <Item.Root size="sm" variant="outline" class="mt-1">

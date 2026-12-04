@@ -33,6 +33,7 @@
 
    let activeTab = $state("automation");
    let darkMode = $state(true);
+   let lightRays = $state(true);
    let minimizeAfterLaunch = $state(false);
    let uiScale = $state([100]);
    let primaryColor = $state("#4b73ff");
@@ -48,9 +49,13 @@
       const storedMinimizeAfterLaunch = localStorage.getItem("stellar-minimize-after-launch");
       const storedUiScale = localStorage.getItem("stellar-ui-scale");
       const storedPrimaryColor = localStorage.getItem("stellar-primary-color");
+      const storedLightRays = localStorage.getItem("stellar-light-rays");
 
       if (storedDarkMode !== null) {
          darkMode = storedDarkMode === "true";
+      }
+      if (storedLightRays !== null) {
+         lightRays = storedLightRays === "true";
       }
       if (storedMinimizeAfterLaunch !== null) {
          minimizeAfterLaunch = storedMinimizeAfterLaunch === "true";
@@ -76,6 +81,7 @@
       if (!settingsLoaded) return;
 
       localStorage.setItem("stellar-dark-mode", String(darkMode));
+      localStorage.setItem("stellar-light-rays", String(lightRays));
       localStorage.setItem("stellar-minimize-after-launch", String(minimizeAfterLaunch));
       localStorage.setItem("stellar-ui-scale", JSON.stringify(uiScale));
       localStorage.setItem("stellar-primary-color", primaryColor);
@@ -94,7 +100,7 @@
 </script>
 
 
-<LightRays class = "absolute opacity-40" raysOrigin="top-right" raysColor={primaryColor} saturation={darkMode ? 10 : 5} raysSpeed={1} />
+<LightRays class = "absolute {lightRays ? "opacity-40" : "opacity-0"}" raysOrigin="top-right" raysColor={primaryColor} saturation={darkMode ? 10 : 5} raysSpeed={1} />
 
 <main style={`zoom: ${uiScale[0] / 100}; --primary: ${primaryColor}`} class="{darkMode ? 'dark' : 'light'} bg-background text-foreground flex h-full w-full flex-col items-center gap-4 overflow-hidden absolute inset-0">
    <Tabs.Root bind:value={activeTab} class="relative flex min-h-0 flex-1 flex-col w-full px-6 pt-16 pb-6">
@@ -135,6 +141,7 @@
       <Tabs.Content value="info" class="min-h-0 w-full flex-1 overflow-y-auto p-1 pb-10">
          <Info
             bind:darkMode
+            bind:lightRays
             bind:minimizeAfterLaunch
             bind:uiScale
             bind:primaryColor
